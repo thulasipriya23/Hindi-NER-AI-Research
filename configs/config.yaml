@@ -1,0 +1,57 @@
+# Central configuration for the Hindi NER project.
+# Keeping settings in one YAML file avoids hardcoded magic numbers across scripts.
+
+project:
+  name: "hindi-ner-naamapadam"
+  seed: 42
+
+dataset:
+  hf_name: "ai4bharat/naamapadam"
+  config_name: "hi"
+  # Strict split discipline:
+  # - train: used for noise analysis, cleaning, and fine-tuning
+  # - validation: used for checkpoint selection & hyperparameter tuning
+  # - test: strictly held out for final evaluation only
+  train_split: "train"
+  val_split: "validation"
+  test_split: "test"
+  entity_labels:
+    - "O"
+    - "B-PER"
+    - "I-PER"
+    - "B-ORG"
+    - "I-ORG"
+    - "B-LOC"
+    - "I-LOC"
+
+data_prep:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  # Sample sizes / filtering rules will be finalized in Phase 2-3
+  # after inspecting label noise on the training split.
+  min_tokens: 3
+  max_tokens: 128
+
+model:
+  # Open-weight instruction-tuned model (< 2B parameters: ~1.54B, Apache-2.0)
+  base_model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  max_seq_length: 512
+
+lora:
+  # QLoRA settings tuned for Google Colab Free T4 GPU (15-16 GB VRAM)
+  use_4bit: true
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+
+outputs:
+  data_analysis_dir: "outputs/data_analysis"
+  baseline_dir: "outputs/baseline"
+  checkpoints_dir: "outputs/checkpoints"
+  predictions_path: "outputs/predictions.jsonl"
+  error_analysis_dir: "outputs/error_analysis"

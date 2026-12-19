@@ -1,0 +1,22 @@
+# Core data handling & configuration
+datasets>=3.6.0,<6.0.0
+pandas>=2.1.0
+numpy>=1.26.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+
+# Modeling, LoRA/QLoRA fine-tuning & Hugging Face Hub
+torch>=2.2.0
+transformers>=4.45.0
+peft>=0.13.0
+accelerate>=0.34.0
+bitsandbytes>=0.43.0
+trl>=0.11.0
+huggingface_hub>=0.25.0
+
+# Entity-level NER evaluation & metrics
+seqeval>=1.2.2
+scikit-learn>=1.4.0
+
+# Testing
+pytest>=8.0.0

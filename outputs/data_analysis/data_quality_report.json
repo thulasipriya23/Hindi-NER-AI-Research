@@ -1,0 +1,4 @@
+{
+  "status": "NOT_YET_RUN",
+  "reason": "Local terminal execution failed in this environment ('powershell' executable not found in %PATH%). Run `python -m src.data_analysis` in Google Colab or a local Python terminal to populate actual statistics from ai4bharat/naamapadam (hi). No statistics have been fabricated."
+}
