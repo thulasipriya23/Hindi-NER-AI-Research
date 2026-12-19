@@ -1,17 +1,17 @@
 # Hindi Named Entity Recognition (NER) on Naamapadam
 
-An end-to-end, reproducible Hindi Named Entity Recognition (NER) research project built on the [ai4bharat/naamapadam](https://huggingface.co/datasets/ai4bharat/naamapadam) (hi) dataset using [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) (~1.54B parameters).
+An end-to-end, reproducible Hindi Named Entity Recognition (NER) research project built on the [ai4bharat/naamapadam](https://huggingface.co/datasets/ai4bharat/naamapadam) (`hi`) dataset using [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) (~1.54B parameters).
 
-This repository documents dataset noise analysis, leakage-aware data preparation, BIO-to-JSONL target conversion, zero-shot baseline evaluation, and 4-bit QLoRA fine-tuning under strict train/validation/test separation.
+This repository documents dataset noise analysis, leakage-aware data preparation, BIO-to-JSONL target conversion, zero-shot baseline evaluation, 4-bit QLoRA fine-tuning (historical 20K experiment and ongoing 10K ablation), occurrence-aware NER evaluation, and sentence-level bootstrap confidence intervals under strict train/validation/test separation.
 
-> Assessment Status: Phases 1–4 COMPLETED | Phase 5 (QLoRA Fine-Tuning) IN PROGRESS | Phases 6–7 PENDING
-> No fine-tuned training metrics, model checkpoints, test-set evaluation scores, or Hugging Face publishing results are claimed as complete until verified.
+> **Assessment Status:** Phases 1–4 **COMPLETED** | Phase 5 **20K Historical Metrics Recorded / 10K Validation Inference IN PROGRESS** | Phase 6 **IN PROGRESS / PENDING** | Phase 7 **PENDING**
+> This project is **not yet fully completed**: 10K ablation validation inference, 10K-vs-20K comparison, `>= 30` categorized error examples, local model checkpoints, and Hugging Face Hub publishing remain pending or unarchived locally.
 
 ---
 
 ## 1. Problem Statement & Entity Types
 
-Named Entity Recognition (NER) in Hindi presents unique challenges due to rich morphology, lack of capitalization cues in Devanagari script, and label noise in large-scale automatically projected corpora.
+Named Entity Recognition (NER) in Hindi presents unique challenges due to rich morphology, lack of capitalization cues in Devanagari script, and label noise in automatically projected corpora.
 
 Given a tokenized Hindi sentence (`tokens`), the task is to extract all named entities in structured JSON format:
 
@@ -29,6 +29,7 @@ Given a tokenized Hindi sentence (`tokens`), the task is to extract all named en
 Sentences without entities map to `{"entities": []}`.
 
 ### Target Entity Types
+
 | Tag | Entity Type | Description |
 |---|---|---|
 | `PER` | Person | Names of individuals (`B-PER`, `I-PER`) |
@@ -47,7 +48,7 @@ Sentences without entities map to `{"entities": []}`.
 - **Original Split Sizes:**
   - `train`: **985,787** rows (automatically projected labels — contains label noise)
   - `validation`: **13,460** rows
-  - `test`: **867** rows (held-out benchmark — **never** used for training or checkpoint selection)
+  - `test`: **867** rows (held-out benchmark — **never** used for training or model selection)
 
 ### Base Model: `Qwen/Qwen2.5-1.5B-Instruct`
 - **Model ID:** [`Qwen/Qwen2.5-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
@@ -65,9 +66,9 @@ Sentences without entities map to `{"entities": []}`.
 | Phase 2 | Exploratory data & label-noise analysis | **COMPLETED** |
 | Phase 3 | Leakage-aware cleaning, BIO repair & JSONL conversion | **COMPLETED** |
 | Phase 4 | Zero-shot baseline evaluation (`867` test sentences) | **COMPLETED** |
-| Phase 5 | QLoRA fine-tuning (`Qwen/Qwen2.5-1.5B-Instruct`) | **IN PROGRESS** |
-| Phase 6 | Fine-tuned test evaluation, `predictions.jsonl` & `>= 30` error analysis | **PENDING** |
-| Phase 7 | Hugging Face publishing & final documentation | **PENDING** |
+| Phase 5 | QLoRA fine-tuning (`20K` historical evaluation recorded; `10K` training done, validation inference **IN PROGRESS**) | **IN PROGRESS** |
+| Phase 6 | Evaluation & bootstrap CI tooling (**DONE**); 10K validation metrics, 10K-vs-20K comparison & `>= 30` error examples (**PENDING**) | **IN PROGRESS / PENDING** |
+| Phase 7 | Hugging Face Hub publishing (processed dataset & LoRA adapter) and final wrap-up | **PENDING** |
 
 ---
 
@@ -75,59 +76,73 @@ Sentences without entities map to `{"entities": []}`.
 
 ```text
 Hindi-NER-AI-Research/
-├── .gitignore                               # Ignores data/, checkpoints/, secrets, and caches
-├── requirements.txt                         # Python dependencies for local and GPU environments
-├── README.md                                # Project overview, verified results, and status
+├── .gitignore                                 # Ignores data/, checkpoints/, secrets, and caches
+├── README.md                                  # Project overview, verified metrics, and status
+├── requirements.txt                           # Python dependencies for local and GPU environments
 ├── configs/
-│   └── config.yaml                          # Central config (dataset, seed=42, model, LoRA, paths)
+│   └── config.yaml                            # Central config (dataset, seed=42, model, LoRA, paths)
 ├── data/
-│   ├── raw/                                 # Raw downloaded dataset cache (gitignored)
-│   └── processed/                           # Cleaned Hugging Face splits & jsonl/ (gitignored)
+│   ├── processed/
+│   │   └── .gitkeep                           # Cleaned HF splits & jsonl/ stored on Drive (gitignored)
+│   └── raw/
+│       └── .gitkeep                           # Raw dataset cache directory (gitignored)
 ├── notebooks/
-│   ├── Hindi_NER_Phase2_Analysis.ipynb      # Phase 2 exploration & quality analysis notebook
-│   ├── Hindi_NER_Baseline_Experiment.ipynb  # Phase 4 zero-shot baseline notebook
-│   └── Hindi_NER_QLoRA_FineTuning.ipynb     # Phase 5 QLoRA fine-tuning notebook
+│   ├── .gitkeep
+│   ├── Hindi_NER_Baseline_Experiment.ipynb    # Phase 4 zero-shot baseline notebook
+│   ├── Hindi_NER_Phase2_Analysis.ipynb        # Phase 2–3 analysis, cleaning & JSONL conversion notebook
+│   └── Hindi_NER_QLoRA_FineTuning.ipynb       # Phase 5 QLoRA fine-tuning setup notebook
 ├── outputs/
 │   ├── baseline/
-│   │   └── baseline_evaluation.json         # Verified Phase 4 baseline metrics
-│   ├── checkpoints/                         # Fine-tuned LoRA adapters (gitignored)
+│   │   ├── .gitkeep
+│   │   └── baseline_evaluation.json           # Verified Phase 4 zero-shot baseline metrics
+│   ├── checkpoints/
+│   │   └── .gitkeep                           # LoRA adapters gitignored (no weights stored locally)
 │   ├── data_analysis/
-│   │   ├── cleaning_summary.json            # Phase 3 data cleaning summary artifact
-│   │   ├── data_quality_report.json         # Phase 2 data quality report (JSON)
-│   │   └── data_quality_report.md           # Phase 2 data quality report (Markdown)
-│   └── error_analysis/                      # Phase 6 error inspection outputs (pending)
+│   │   ├── cleaning_summary.json              # Local NOT_YET_RUN placeholder (Colab run logged in reports/)
+│   │   ├── data_quality_report.json           # Local NOT_YET_RUN placeholder (Colab run logged in reports/)
+│   │   └── data_quality_report.md             # Local NOT_YET_RUN placeholder (Colab run logged in reports/)
+│   └── error_analysis/
+│       └── .gitkeep                           # Reserved for sentence-level error outputs (pending)
 ├── reports/
-│   └── PHASE3_DATA_PREPARATION.md           # Detailed log of Phases 3–5 execution & verified counts
+│   ├── BASELINE_EVALUATION.md                 # Zero-shot baseline evaluation report
+│   ├── ERROR_ANALYSIS.md                      # Structured error analysis template (examples pending)
+│   ├── PHASE3_DATA_PREPARATION.md             # Detailed log of Phase 3–4 execution & earlier Colab run
+│   ├── QLORA_10000_ABLATION.md                # 10K QLoRA ablation report (validation inference pending)
+│   └── QLORA_20000_EVALUATION.md              # Historical 20K QLoRA evaluation report
 ├── src/
 │   ├── __init__.py
-│   ├── utils.py                             # Config loading, dynamic schema detection, BIO checks
-│   ├── data_analysis.py                     # Phase 2 noise, duplicate, and cross-split overlap analysis
-│   ├── data_cleaning.py                     # Phase 3 reproducible cleaning & BIO repair pipeline
-│   ├── convert_to_json.py                   # BIO-to-JSONL converter (`train`, `validation`, `test_gold`)
-│   └── evaluate_baseline.py                 # Exact entity-level P/R/F1 & JSON validity scorer
+│   ├── bootstrap_ner.py                       # Reproducible sentence-level bootstrap CI CLI
+│   ├── convert_to_json.py                     # BIO-to-JSONL converter (train, validation, test_gold)
+│   ├── data_analysis.py                       # Phase 2 noise, duplicate, and cross-split overlap analysis
+│   ├── data_cleaning.py                       # Phase 3 reproducible cleaning & BIO repair pipeline
+│   ├── evaluate_baseline.py                   # Original Phase 4 baseline scorer (hardcoded Drive BASE_DIR)
+│   ├── evaluate_ner.py                        # General-purpose occurrence-aware NER evaluation CLI
+│   └── utils.py                               # Config loading, schema detection, BIO checks
 └── tests/
     ├── __init__.py
-    ├── test_data_analysis.py                # Phase 2 analysis unit tests
-    ├── test_data_cleaning.py                # Phase 3 cleaning, overlap, and BIO repair tests
-    └── test_convert_to_json.py              # JSONL conversion, order preservation, and validation tests
+    ├── test_bootstrap_ner.py                  # Bootstrap CI determinism, edge-case & CLI tests
+    ├── test_convert_to_json.py                # JSONL conversion, order preservation, and validation tests
+    ├── test_data_analysis.py                  # Phase 2 analysis unit tests
+    ├── test_data_cleaning.py                  # Phase 3 cleaning, overlap, and BIO repair tests
+    └── test_evaluate_ner.py                   # Occurrence-aware evaluation, JSON validity & CLI tests
 ```
 
-> **Artifact note:** Full large processed datasets, JSONL exports, and Drive-backed run artifacts are documented in [reports/PHASE3_DATA_PREPARATION.md](reports/PHASE3_DATA_PREPARATION.md). In this local repository, `outputs/data_analysis/` contains `cleaning_summary.json`, `data_quality_report.json`, and `data_quality_report.md`.
+> **Artifact note:** Full processed datasets, JSONL exports, raw prediction JSONL files, and model checkpoints are not stored in this local repository (see [reports/PHASE3_DATA_PREPARATION.md](reports/PHASE3_DATA_PREPARATION.md) and Section 9). Locally, `outputs/data_analysis/` currently holds `NOT_YET_RUN` placeholder files from local scaffolding, while verified Colab Phase 2–3 counts are documented in [reports/PHASE3_DATA_PREPARATION.md](reports/PHASE3_DATA_PREPARATION.md) and [notebooks/Hindi_NER_Phase2_Analysis.ipynb](notebooks/Hindi_NER_Phase2_Analysis.ipynb).
 
 ---
 
 ## 5. Phase 1 — Project Setup (**COMPLETED**)
 
 - Initialized a modular Python package (`src/`, `tests/`, `configs/`, `outputs/`, `reports/`).
-- Centralized experiment configuration in `configs/config.yaml` (`seed: 42`, `max_seq_length: 512`, `min_tokens: 3`, `max_tokens: 128`, QLoRA defaults).
-- Configured `.gitignore` to exclude raw/processed datasets, model weights (`*.safetensors`, `*.bin`, `*.pt`), checkpoints, and credential files (`.env`, `*.token`, `huggingface_token.txt`).
-- Pinned core dependencies in `requirements.txt` (`datasets>=3.6.0,<6.0.0`, `transformers>=4.45.0`, `peft>=0.13.0`, `accelerate>=0.34.0`, `bitsandbytes>=0.43.0`, `trl>=0.11.0`, `seqeval>=1.2.2`, `pytest>=8.0.0`).
+- Centralized defaults in [configs/config.yaml](configs/config.yaml) (`seed: 42`, `max_seq_length: 512`, `min_tokens: 3`, `max_tokens: 128`, QLoRA defaults).
+- Configured [.gitignore](.gitignore) to exclude raw/processed datasets, model weights (`*.safetensors`, `*.bin`, `*.pt`), checkpoints, large prediction JSONL outputs, and credential files (`.env`, `*.token`, `huggingface_token.txt`).
+- Pinned project dependencies in [requirements.txt](requirements.txt).
 
 ---
 
 ## 6. Phase 2 — Dataset & Label-Noise Analysis (**COMPLETED**)
 
-Implemented in `src/data_analysis.py`, `src/utils.py`, and `notebooks/Hindi_NER_Phase2_Analysis.ipynb`. Test labels were **never** inspected or used to tune heuristics; the test split was checked only for row count and text-level overlap.
+Implemented in [src/data_analysis.py](src/data_analysis.py), [src/utils.py](src/utils.py), and [notebooks/Hindi_NER_Phase2_Analysis.ipynb](notebooks/Hindi_NER_Phase2_Analysis.ipynb). Test labels were **never** inspected or used to tune heuristics; the test split was checked only for row count and text-level overlap.
 
 ### Verified Findings (`ai4bharat/naamapadam`, `hi`)
 
@@ -143,7 +158,7 @@ Implemented in `src/data_analysis.py`, `src/utils.py`, and `notebooks/Hindi_NER_
 - **Train vs. Test overlap:** `16` unique sentences
 - **Validation vs. Test overlap:** **`357` unique sentences** (41.2% of the 867-sentence held-out test set)
 
-Discovering the 357-sentence validation–test overlap was critical to prevent data leakage during checkpoint selection.
+Discovering the 357-sentence validation–test overlap was critical to prevent data leakage during model selection.
 
 ---
 
@@ -155,39 +170,30 @@ Implemented in [src/data_cleaning.py](src/data_cleaning.py) and [src/convert_to_
 1. **Leakage Prevention:** Removed every `train` row whose normalized token sequence appeared in `validation` or `test` (using test tokens only; test labels never accessed).
 2. **Deduplication:** Removed exact duplicate sentences in `train`, retaining only the first occurrence.
 3. **Structural Integrity:** Checked for empty sequences and token/tag length mismatches (`0` found).
-4. **BIO Repair:** Repaired invalid `I-X` transitions (at sentence start, after `O`, or following a mismatched entity type) to `B-X` while preserving valid `I-X` continuations. When `src/data_cleaning.py` runs, every repair is written to `outputs/data_analysis/bio_repairs_log.jsonl` (backed up on Google Drive from the Colab Phase 3 run; not stored in the local repository).
+4. **BIO Repair:** Repaired invalid `I-X` transitions (at sentence start, after `O`, or following a mismatched entity type) to `B-X` while preserving valid `I-X` continuations.
 5. **Leak-Free Validation Split:** Preserved `validation_original` (`13,460` rows) and created `validation_model_selection` (`13,103` rows) by excluding the `357` test-overlapping sentences.
 6. **Test Preservation:** Kept the `test` split (`867` rows) completely untouched.
 
-### Verified Cleaning & BIO Repair Counts
+### Verified Cleaning, BIO Repair & JSONL Counts
 
 | Metric | Result |
 |---|---:|
 | Original training rows | 985,787 |
-| Removed validation-only overlap | 670 |
-| Removed validation-and-test overlap | 20 |
-| Removed test-only overlap | 0 |
-| Total overlap rows removed | 690 |
+| Overlap rows removed (`val`-only: 670, `val+test`: 20, `test`-only: 0) | 690 |
 | Duplicate rows removed | 22,482 |
 | Empty / length-mismatch rows removed | 0 |
-| **Final clean training rows** | **962,615** |
-| Training sentences repaired | 3,729 |
-| Total BIO tags repaired (`I-ORG -> B-ORG`: 3,706; `I-PER -> B-PER`: 1,263; `I-LOC -> B-LOC`: 400) | 5,369 |
+| **Final clean training rows (`train.jsonl`)** | **962,615** |
+| Training sentences repaired / BIO tags repaired (`I-ORG -> B-ORG`: 3,706; `I-PER -> B-PER`: 1,263; `I-LOC -> B-LOC`: 400) | 3,729 / 5,369 |
 | Original validation rows (`validation_original`) | 13,460 |
 | Excluded from validation (test overlap) | 357 |
-| **Model-selection validation rows (`validation_model_selection`)** | **13,103** |
-| **Held-out test rows (`test`)** | **867** |
-
-### JSONL Conversion Counts (`src/convert_to_json.py`)
-- `train.jsonl`: **962,615** verified valid JSONL rows
-- `validation.jsonl`: **13,103** verified valid JSONL rows
-- `test_gold.jsonl`: **867** verified valid JSONL rows
+| **Model-selection validation rows (`validation.jsonl`)** | **13,103** |
+| **Held-out test rows (`test_gold.jsonl`)** | **867** |
 
 ---
 
 ## 8. Phase 4 — Zero-Shot Baseline Evaluation (**COMPLETED**)
 
-Evaluated `Qwen/Qwen2.5-1.5B-Instruct` (~1.544B parameters) zero-shot on all **867** held-out test sentences using an NVIDIA Tesla T4 GPU ([notebooks/Hindi_NER_Baseline_Experiment.ipynb](notebooks/Hindi_NER_Baseline_Experiment.ipynb) and [src/evaluate_baseline.py](src/evaluate_baseline.py), results saved in [outputs/baseline/baseline_evaluation.json](outputs/baseline/baseline_evaluation.json)). Scoring uses exact `(entity_text, entity_type)` matching; malformed JSON predictions are treated as empty entity predictions (`[]`).
+Evaluated `Qwen/Qwen2.5-1.5B-Instruct` (~1.544B parameters) zero-shot on all **867** held-out test sentences using an NVIDIA Tesla T4 GPU ([notebooks/Hindi_NER_Baseline_Experiment.ipynb](notebooks/Hindi_NER_Baseline_Experiment.ipynb) and [src/evaluate_baseline.py](src/evaluate_baseline.py), results saved in [outputs/baseline/baseline_evaluation.json](outputs/baseline/baseline_evaluation.json) and documented in [reports/BASELINE_EVALUATION.md](reports/BASELINE_EVALUATION.md)). Scoring uses exact `(text, type)` entity-level matching; malformed JSON predictions are treated as empty entity predictions (`[]`).
 
 ### Verified Baseline Test Results
 
@@ -198,112 +204,167 @@ Evaluated `Qwen/Qwen2.5-1.5B-Instruct` (~1.544B parameters) zero-shot on all **8
 | `LOC` | 15.15% | 3.33% | 5.46% | 20 | 112 | 580 |
 | **Overall Micro** | **21.78%** | **5.47%** | **8.74%** | **103** | **370** | **1,781** |
 
-### JSON Validity & Runtime
 - **Valid JSON predictions:** `175` / `867`
 - **Invalid JSON predictions:** `692` / `867` (**`79.82%` invalid**)
 - **Inference duration:** 39 minutes 12 seconds
 
-**Key takeaway:** Without fine-tuning, the 1.5B zero-shot model fails to adhere reliably to strict JSON output (`79.82%` invalid) and exhibits low recall (`5.47%`), motivating QLoRA fine-tuning on structured Hindi NER examples.
+---
+
+## 9. Phase 5 — QLoRA Fine-Tuning Experiments
+
+### A. Historical 20K QLoRA Experiment (**Evaluation Metrics Recorded — Checkpoints Not Archived Locally**)
+
+Full details are documented in [reports/QLORA_20000_EVALUATION.md](reports/QLORA_20000_EVALUATION.md).
+
+- **Configuration:** `Qwen/Qwen2.5-1.5B-Instruct`, `ai4bharat/naamapadam` (`hi`), `20,000` training examples, `seed = 42`, `epochs = 1`, `learning_rate = 0.0002`, `per_device_batch_size = 1`, `gradient_accumulation = 8`, evaluated on `867` held-out test sentences. *(Note: `configs/config.yaml` defaults to `max_seq_length: 512`, whereas `notebooks/Hindi_NER_QLoRA_FineTuning.ipynb` uses `MAX_LENGTH = 1152` to avoid truncating chat-formatted JSON answers; training runtime/hardware for the completed 20K run are not recorded in local artifacts.)*
+
+#### Recorded 20K QLoRA Test Results (`867` Sentences)
+
+| Entity Type | Precision | Recall | F1-Score | TP | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|
+| `PER` | 80.62% | 66.92% | 73.14% | 520 | 125 | 257 |
+| `ORG` | 51.35% | 59.96% | 55.32% | 304 | 288 | 203 |
+| `LOC` | 61.10% | 74.33% | 67.07% | 446 | 284 | 154 |
+| **Overall Micro** | **64.565%** | **67.410%** | **65.957%** | **1,270** | **697** | **614** |
+
+- **JSON validity:** `861` valid, `6` invalid (**`0.69%` invalid**)
+- **Bootstrap 95% CI (Overall Micro F1):** **`63.27% – 68.65%`** (`2,000` sentence-level resamples, `seed = 42`)
+- **Comparison vs. Zero-Shot Baseline:** `8.74%` -> `65.96%` micro F1 (**`+57.22` percentage points**)
+- **Local Artifact Caveat:** Final 20K LoRA adapter weights (`outputs/checkpoints/`), raw 20K prediction JSONL files, and training/validation loss logs are **not** stored in this local repository.
+
+### B. 10K QLoRA Ablation Experiment (**IN PROGRESS — Validation Inference Pending**)
+
+Full details are tracked in [reports/QLORA_10000_ABLATION.md](reports/QLORA_10000_ABLATION.md).
+
+- **Configuration:** `Qwen/Qwen2.5-1.5B-Instruct`, `ai4bharat/naamapadam` (`hi`), `10,000` training examples, `seed = 42`, `epochs = 1`, `learning_rate = 0.0002`, `per_device_batch_size = 1`, `gradient_accumulation = 8`.
+- **Completed Training Metrics:**
+  - Training loss: ~`0.074838`
+  - Validation loss: ~`0.078576`
+  - Training runtime: `4,949 seconds`
+- **Pending Work:** Validation inference is currently running separately in Google Colab. Validation entity-level metrics (`Precision`, `Recall`, `F1`), JSON validity, bootstrap confidence intervals, and any comparison with the 20K model remain **PENDING / NOT YET AVAILABLE**.
 
 ---
 
-## 9. Phase 5 — QLoRA Fine-Tuning (**IN PROGRESS — NOT COMPLETED**)
+## 10. Automated Testing (**34 Passed**)
 
-Configured in [configs/config.yaml](configs/config.yaml) and [notebooks/Hindi_NER_QLoRA_FineTuning.ipynb](notebooks/Hindi_NER_QLoRA_FineTuning.ipynb).
-
-### Training Configuration (Current Kaggle Run vs. `configs/config.yaml`)
-
-| Setting | Value |
-|---|---|
-| Base model | `Qwen/Qwen2.5-1.5B-Instruct` (~1.548B parameters) |
-| Framework | Hugging Face `transformers` + `peft` + `bitsandbytes` |
-| Method / Quantization | QLoRA (4-bit NF4) |
-| LoRA rank (`r`) / `lora_alpha` | `16` / `32` |
-| LoRA dropout / target modules | `0.05` / `q_proj`, `k_proj`, `v_proj`, `o_proj` |
-| Trainable parameters | `4,358,144` (`0.2815%`) |
-| Sequence length (`MAX_LENGTH`) | `1152` in training notebook / Kaggle run (`configs/config.yaml` default: `512`) |
-| Training subset | `20,000` examples (from cleaned `train`) |
-| Validation split | `13,103` examples (`validation_model_selection`) |
-| Epochs / Batch size / Grad accum | `1` / `1` / `8` |
-| Learning rate / Seed | `0.0002` / `42` |
-| Current GPU environment | Kaggle NVIDIA Tesla T4 |
-
-> **Sequence Length Clarification:** [configs/config.yaml](configs/config.yaml) stores an initial `max_seq_length: 512`, whereas the actual fine-tuning setup in [notebooks/Hindi_NER_QLoRA_FineTuning.ipynb](notebooks/Hindi_NER_QLoRA_FineTuning.ipynb) and the Kaggle run uses `MAX_LENGTH = 1152`. Because full chat-formatted sequences (system prompt + Hindi sentence + JSON target) reach up to `1,118` tokens in the 20,000-example training subset and `1,106` tokens in validation, using `1152` prevents truncating target JSON answers (`0` empty answer targets).
-
-### Honest Progress Log
-- **Earlier Google Colab T4 attempt:** Reached `1,549` of `2,500` steps (~62%) before Google Colab GPU usage limits interrupted the session; **no checkpoint was saved**.
-- **Current Kaggle Tesla T4 run:** **IN PROGRESS**. Final training loss, validation loss, training runtime, and saved LoRA adapter checkpoint remain **PENDING**.
-
----
-
-## 10. Automated Testing (**12 Passed**)
-
-Local test execution recorded in [reports/PHASE3_DATA_PREPARATION.md](reports/PHASE3_DATA_PREPARATION.md):
+All unit test suites pass locally:
 
 ```powershell
 python -m pytest tests/ -v
 ```
 
 ```text
-12 passed in 18.83s
+34 passed in 6.87s
 ```
 
 Test suites:
-- `tests/test_data_analysis.py` — Column detection, tag decoding, BIO transition validation, entity extraction, duplicate/noise/overlap checks.
-- `tests/test_data_cleaning.py` — BIO repair, valid `I-X` preservation, malformed-row accounting, deduplication, cross-split overlap removal, and test-label preservation.
-- `tests/test_convert_to_json.py` — JSONL formatting, record-order preservation, and token/tag length mismatch rejection.
+- [tests/test_data_analysis.py](tests/test_data_analysis.py) — Column detection, tag decoding, BIO transition validation, entity extraction, and duplicate/noise/overlap checks.
+- [tests/test_data_cleaning.py](tests/test_data_cleaning.py) — BIO repair, valid `I-X` preservation, malformed-row accounting, deduplication, cross-split overlap removal, and test-label preservation.
+- [tests/test_convert_to_json.py](tests/test_convert_to_json.py) — JSONL formatting, record-order preservation, and token/tag length mismatch rejection.
+- [tests/test_evaluate_ner.py](tests/test_evaluate_ner.py) — Strict occurrence-aware matching (`PER`, `ORG`, `LOC`, micro-F1), repeated entity multiplicity, malformed JSON/schema rejection, empty entity lists, and CLI output saving.
+- [tests/test_bootstrap_ner.py](tests/test_bootstrap_ner.py) — Deterministic sentence-level bootstrap resampling (`2,000` resamples, seed `42`, 95% CIs), zero-division safety, occurrence-aware consistency, and CLI execution.
 
 ---
 
 ## 11. Installation & Reproducibility Instructions
 
-### 1. Environment Setup
+### 1. Clone the Repository
+
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/thulasipriya23/Hindi-NER-AI-Research.git
 cd Hindi-NER-AI-Research
+```
 
+### 2. Create and Activate a Virtual Environment
+
+Create the virtual environment:
+
+```bash
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# Linux / macOS / Colab / Kaggle:
-# source .venv/bin/activate
+```
 
+Activate on Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Activate on Linux / macOS / Colab / Kaggle:
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 2. Run Unit Tests & Supported CLI Scripts
+### 4. Run Unit Tests
+
 ```bash
-# Run all unit tests
 python -m pytest tests/ -v
-
-# Phase 2: Dataset & label-noise analysis (supports --config and optional --max-rows)
-python -m src.data_analysis --config configs/config.yaml
-
-# Phase 3: Reproducible cleaning (supports --config and --batch-size)
-python -m src.data_cleaning --config configs/config.yaml --batch-size 2000
-
-# Phase 3: BIO-to-JSONL conversion (supports --dataset-dir and --output-dir)
-python -m src.convert_to_json --dataset-dir data/processed --output-dir data/processed/jsonl
-
-# Phase 4: Score baseline predictions (uses BASE_DIR in src/evaluate_baseline.py; takes no CLI flags)
-python -m src.evaluate_baseline
 ```
 
-### 3. Training & Experiment Notebooks
-- `notebooks/Hindi_NER_Phase2_Analysis.ipynb` — Exploratory dataset and label-noise analysis.
-- `notebooks/Hindi_NER_Baseline_Experiment.ipynb` — Zero-shot baseline inference on `test_gold.jsonl`.
-- `notebooks/Hindi_NER_QLoRA_FineTuning.ipynb` — 4-bit QLoRA fine-tuning of `Qwen/Qwen2.5-1.5B-Instruct`.
+### 5. Run Data Preparation CLI Scripts
+
+Phase 2 — Dataset and label-noise analysis:
+
+```bash
+python -m src.data_analysis --config configs/config.yaml
+```
+
+Phase 3 — Reproducible cleaning and BIO repair:
+
+```bash
+python -m src.data_cleaning --config configs/config.yaml --batch-size 2000
+```
+
+Phase 3 — BIO-to-JSONL conversion:
+
+```bash
+python -m src.convert_to_json --dataset-dir data/processed --output-dir data/processed/jsonl
+```
+
+### 6. Run Evaluation & Bootstrap Confidence Interval Scripts
+
+Strict occurrence-aware NER evaluation (works on validation or test JSONL files; [src/evaluate_baseline.py](src/evaluate_baseline.py) uses hardcoded Google Drive paths and takes no CLI flags):
+
+```bash
+python -m src.evaluate_ner \
+    --predictions outputs/val_predictions.jsonl \
+    --gold data/processed/jsonl/validation.jsonl \
+    --output outputs/val_evaluation.json
+```
+
+Sentence-level percentile bootstrap confidence intervals (`2,000` resamples, seed `42`, `95%` CI by default):
+
+```bash
+python -m src.bootstrap_ner \
+    --predictions outputs/val_predictions.jsonl \
+    --gold data/processed/jsonl/validation.jsonl \
+    --output outputs/val_bootstrap_ci.json
+```
+
+*(Note: `requirements.txt` also lists `seqeval>=1.2.2`, while [src/evaluate_baseline.py](src/evaluate_baseline.py) and [src/evaluate_ner.py](src/evaluate_ner.py) implement strict JSON entity `(text, type)` matching directly.)*
+
+### 7. Experiment Notebooks
+
+- [notebooks/Hindi_NER_Phase2_Analysis.ipynb](notebooks/Hindi_NER_Phase2_Analysis.ipynb) — Exploratory dataset analysis, Phase 3 cleaning, and JSONL conversion.
+- [notebooks/Hindi_NER_Baseline_Experiment.ipynb](notebooks/Hindi_NER_Baseline_Experiment.ipynb) — Zero-shot baseline inference on `test_gold.jsonl`.
+- [notebooks/Hindi_NER_QLoRA_FineTuning.ipynb](notebooks/Hindi_NER_QLoRA_FineTuning.ipynb) — 4-bit QLoRA fine-tuning setup for `Qwen/Qwen2.5-1.5B-Instruct`.
 
 ### Repository Hygiene Note
-- Do **not** commit raw/processed datasets (`data/raw/`, `data/processed/`), model checkpoints (`outputs/checkpoints/`, `*.safetensors`, `*.bin`, `*.pt`), or private Hugging Face tokens (`.env`, `*.token`) to GitHub. These are excluded in `.gitignore`.
+- Do **not** commit raw/processed datasets (`data/raw/`, `data/processed/`), model checkpoints (`outputs/checkpoints/`, `*.safetensors`, `*.bin`, `*.pt`), or private Hugging Face tokens (`.env`, `*.token`) to GitHub. These are excluded in [.gitignore](.gitignore).
 
 ---
 
 ## 12. Remaining Assessment Tasks (**IN PROGRESS / PENDING**)
 
-1. **IN PROGRESS — Phase 5:** Complete QLoRA fine-tuning on Kaggle Tesla T4, save the best LoRA adapter checkpoint using `validation_model_selection` (`13,103` rows), and record final training/validation loss.
-2. **PENDING — Phase 6:** Run fine-tuned inference on the `867` held-out test sentences, generate `predictions.jsonl`, compute entity-level Precision/Recall/F1 and JSON validity rate, perform ablation/comparison against the `8.74%` micro-F1 baseline, and analyze at least `30` categorized model errors.
-3. **PENDING — Phase 7:** Publish the processed dataset and fine-tuned LoRA adapter to Hugging Face Hub and update this README with verified final metrics and artifact links.
+1. **IN PROGRESS — Phase 5 (10K Ablation):** Complete the ongoing 10K validation inference in Google Colab and archive the generated validation predictions.
+2. **PENDING — Phase 6 (Ablation & Error Analysis):** Score the 10K validation predictions using [src/evaluate_ner.py](src/evaluate_ner.py) and [src/bootstrap_ner.py](src/bootstrap_ner.py), complete the 10K-vs-20K comparison in [reports/QLORA_10000_ABLATION.md](reports/QLORA_10000_ABLATION.md), archive fine-tuned `predictions.jsonl` artifacts, and populate [reports/ERROR_ANALYSIS.md](reports/ERROR_ANALYSIS.md) with at least `30` real categorized model error examples.
+3. **PENDING — Phase 7 (Publishing & Final Documentation):** Publish the processed dataset and final fine-tuned LoRA adapter to Hugging Face Hub and add the verified artifact links below.
 
 ---
 
@@ -318,7 +379,7 @@ python -m src.evaluate_baseline
 ## 14. Author & Links
 
 - **Author:** *[Add your name]*
-- **GitHub Repository:** *[Placeholder — add GitHub repository URL]*
+- **GitHub Repository:** [https://github.com/thulasipriya23/Hindi-NER-AI-Research](https://github.com/thulasipriya23/Hindi-NER-AI-Research)
 - **Hugging Face Model (LoRA Adapter):** *[Pending Phase 7 publishing]*
 - **Hugging Face Processed Dataset:** *[Pending Phase 7 publishing]*
 - **Resume / Portfolio / LinkedIn:** *[Placeholder — add resume / LinkedIn URL]*
