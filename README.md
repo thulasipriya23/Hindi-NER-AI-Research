@@ -5,7 +5,8 @@ An end-to-end, reproducible Hindi Named Entity Recognition (NER) research projec
 This repository documents dataset noise analysis, leakage-aware data preparation, BIO-to-JSONL target conversion, zero-shot baseline evaluation, 4-bit QLoRA fine-tuning (historical 20K experiment and ongoing 10K ablation), occurrence-aware NER evaluation, and sentence-level bootstrap confidence intervals under strict train/validation/test separation.
 
 > **Assessment Status:** Phases 1–4 **COMPLETED** | Phase 5 **20K Historical Metrics Recorded / 10K Validation Inference IN PROGRESS** | Phase 6 **IN PROGRESS / PENDING** | Phase 7 **PENDING**
-> This project is **not yet fully completed**: 10K ablation validation inference, 10K-vs-20K comparison, `>= 30` categorized error examples, local model checkpoints, and Hugging Face Hub publishing remain pending or unarchived locally.
+
+**Project Completion Note:** This project is still in progress and is **not yet completed**. The 10K ablation validation inference is currently running, and 10K-vs-20K comparison, `>= 30` categorized error examples, local model checkpoints, and Hugging Face Hub publishing remain pending or unarchived locally.
 
 ---
 
@@ -247,12 +248,14 @@ Full details are tracked in [reports/QLORA_10000_ABLATION.md](reports/QLORA_1000
 
 ## 10. Automated Testing (**34 Passed**)
 
-All unit test suites pass locally:
+All unit test suites pass locally.
 
-```powershell
+Command:
+```bash
 python -m pytest tests/ -v
 ```
 
+Verified output:
 ```text
 34 passed in 6.87s
 ```
@@ -270,8 +273,15 @@ Test suites:
 
 ### 1. Clone the Repository
 
+Clone the project:
+
 ```bash
 git clone https://github.com/thulasipriya23/Hindi-NER-AI-Research.git
+```
+
+Navigate into the project directory:
+
+```bash
 cd Hindi-NER-AI-Research
 ```
 
@@ -378,8 +388,8 @@ python -m src.bootstrap_ner \
 
 ## 14. Author & Links
 
-- **Author:** *[Add your name]*
+- **Author:** B. Thulasi Priya
+- **GitHub Profile:** [https://github.com/thulasipriya23](https://github.com/thulasipriya23)
 - **GitHub Repository:** [https://github.com/thulasipriya23/Hindi-NER-AI-Research](https://github.com/thulasipriya23/Hindi-NER-AI-Research)
 - **Hugging Face Model (LoRA Adapter):** *[Pending Phase 7 publishing]*
 - **Hugging Face Processed Dataset:** *[Pending Phase 7 publishing]*
-- **Resume / Portfolio / LinkedIn:** *[Placeholder — add resume / LinkedIn URL]*
