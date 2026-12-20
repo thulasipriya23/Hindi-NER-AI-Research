@@ -11,7 +11,7 @@
 
 - **GitHub Repository:** https://github.com/thulasipriya23/Hindi-NER-AI-Research
 - **Hugging Face Model (QLoRA Adapter):** https://huggingface.co/thulasipriyaa/hindi-ner-qlora *(verified public `HTTP 200`)*
-- **Hugging Face Processed Dataset (target):** https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed *(pending — returned `HTTP 401`)*
+- **Hugging Face Processed Dataset:** https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed *(verified public `HTTP 200`)*
 - **Final Test Predictions (`predictions.jsonl`, 867 rows):** `PENDING` *(resumable CLI ready in `src/infer_ner.py`)*
 - **Resume:** [Resume (Google Drive)](https://drive.google.com/file/d/1vCvnr9nXLtRZ8HUZFcPvcGa4xiVSGFpY/view?usp=sharing)
 

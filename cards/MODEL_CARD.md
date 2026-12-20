@@ -22,7 +22,7 @@ library_name: peft
 4-bit NF4 QLoRA adapter fine-tuned on [`Qwen/Qwen2.5-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) (~1.54B parameters, Apache 2.0) to extract Hindi named entities (`PER`, `ORG`, `LOC`) in strict JSON format.
 
 - **GitHub Repository:** https://github.com/thulasipriya23/Hindi-NER-AI-Research
-- **Processed Dataset Repo (target):** https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed *(pending — returned `HTTP 401`, not yet publicly accessible)*
+- **Processed Dataset Repo:** https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed *(verified public `HTTP 200`)*
 - **Hugging Face Adapter Repo:** https://huggingface.co/thulasipriyaa/hindi-ner-qlora *(verified public `HTTP 200`)*
 
 ## Output Format

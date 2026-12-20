@@ -23,7 +23,7 @@ size_categories:
 Processed version of [`ai4bharat/naamapadam`](https://huggingface.co/datasets/ai4bharat/naamapadam) (`hi` config, CC0-1.0) built for structured JSON Named Entity Recognition (`PER`, `ORG`, `LOC`).
 
 - **GitHub Repository:** https://github.com/thulasipriya23/Hindi-NER-AI-Research
-- **Hugging Face Dataset Repo (target):** https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed *(status: pending upload verification)*
+- **Hugging Face Dataset Repo:** https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed *(verified public `HTTP 200`)*
 
 ## Splits & Row Counts
 

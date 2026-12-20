@@ -4,7 +4,7 @@ An end-to-end, reproducible Hindi Named Entity Recognition (NER) research projec
 
 This repository documents dataset noise analysis, leakage-aware data preparation, BIO-to-JSONL target conversion, zero-shot baseline evaluation, 4-bit QLoRA fine-tuning (historical 20K experiment and ongoing 10K ablation), occurrence-aware NER evaluation, and sentence-level bootstrap confidence intervals under strict train/validation/test separation.
 
-> **Assessment Status:** Phases 1–4 **COMPLETED** | Phase 5 **20K Historical Metrics Recorded / 10K Validation Inference IN PROGRESS** | Phase 6 **36 Real Error Examples Documented; Full-File Counts & Cost PENDING** | Phase 7 **Model Repo Linked; Dataset Upload Verification PENDING**
+> **Assessment Status:** Phases 1–4 **COMPLETED** | Phase 5 **20K Historical Metrics Recorded / 10K Validation Inference IN PROGRESS** | Phase 6 **36 Real Error Examples Documented; Full-File Counts & Cost PENDING** | Phase 7 **Model & Dataset Repos Public (`HTTP 200`)**
 
 ## Project Resources
 
@@ -12,7 +12,7 @@ This repository documents dataset noise analysis, leakage-aware data preparation
 |---|---|---|
 | **GitHub Repository** | [https://github.com/thulasipriya23/Hindi-NER-AI-Research](https://github.com/thulasipriya23/Hindi-NER-AI-Research) | Active |
 | **Hugging Face Model (QLoRA Adapter)** | [https://huggingface.co/thulasipriyaa/hindi-ner-qlora](https://huggingface.co/thulasipriyaa/hindi-ner-qlora) | **Verified public (`HTTP 200`)** |
-| **Hugging Face Processed Dataset** | [https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed](https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed) | **Pending (`HTTP 401` — create/publish or set public)** |
+| **Hugging Face Processed Dataset** | [https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed](https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed) | **Verified public (`HTTP 200`)** |
 | **Final Assessment Report** | [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) *(PDF export: `python -m src.export_report_pdf` → `reports/Hindi_NER_Final_Assessment_Report.pdf`)* | Draft with verified results |
 | **Error Analysis (`36` real examples)** | [reports/ERROR_ANALYSIS.md](reports/ERROR_ANALYSIS.md) | 36 examples documented; full-file counts pending |
 | **Resume** | [Resume (Google Drive)](https://drive.google.com/file/d/1vCvnr9nXLtRZ8HUZFcPvcGa4xiVSGFpY/view?usp=sharing) | Included |
@@ -471,5 +471,5 @@ python -m src.measure_cost \
 - **GitHub Profile:** [https://github.com/thulasipriya23](https://github.com/thulasipriya23)
 - **GitHub Repository:** [https://github.com/thulasipriya23/Hindi-NER-AI-Research](https://github.com/thulasipriya23/Hindi-NER-AI-Research)
 - **Hugging Face Model (QLoRA Adapter):** [https://huggingface.co/thulasipriyaa/hindi-ner-qlora](https://huggingface.co/thulasipriyaa/hindi-ner-qlora) *(verified public `HTTP 200`; card draft: [cards/MODEL_CARD.md](cards/MODEL_CARD.md))*
-- **Hugging Face Processed Dataset:** [https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed](https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed) *(pending — returned `HTTP 401`, not yet publicly accessible; card: [cards/DATASET_CARD.md](cards/DATASET_CARD.md))*
+- **Hugging Face Processed Dataset:** [https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed](https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed) *(verified public `HTTP 200`; card: [cards/DATASET_CARD.md](cards/DATASET_CARD.md))*
 - **Final Report (Markdown):** [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) *(export PDF with `python -m src.export_report_pdf`)*
