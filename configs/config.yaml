@@ -35,6 +35,9 @@ data_prep:
 model:
   # Open-weight instruction-tuned model (< 2B parameters: ~1.54B, Apache-2.0)
   base_model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  # Note: Default for data/analysis scripts. The Colab QLoRA fine-tuning notebook
+  # (notebooks/Hindi_NER_QLoRA_FineTuning.ipynb) overrides this to MAX_LENGTH = 1152
+  # so chat-formatted Hindi prompts + JSON targets are not truncated.
   max_seq_length: 512
 
 lora:

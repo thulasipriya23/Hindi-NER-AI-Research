@@ -1,11 +1,11 @@
-﻿# Zero-Shot Baseline Evaluation Report
+# Zero-Shot Baseline Evaluation Report
 
 **Evaluation Type:** Zero-Shot Baseline Evaluation (Untuned Base Model)
 **Project:** Hindi Named Entity Recognition (NER) on Naamapadam
 **Model:** `Qwen/Qwen2.5-1.5B-Instruct` (~1.544B parameters)
-**Dataset:** `ai4bharat/naamapadam` (`hi` â€” Hindi configuration)
+**Dataset:** `ai4bharat/naamapadam` (`hi` — Hindi configuration)
 **Test Split:** `867` held-out test sentences (`test_gold.jsonl`)
-**Hardware & Runtime:** NVIDIA Tesla T4 GPU â€” `39 minutes 12 seconds`
+**Hardware & Runtime:** NVIDIA Tesla T4 GPU — `39 minutes 12 seconds`
 **Status:** **COMPLETED** (Verified against `outputs/baseline/baseline_evaluation.json`)
 
 ---
@@ -86,5 +86,5 @@ As documented in `reports/PHASE3_DATA_PREPARATION.md` and `README.md`, zero-shot
 - **Baseline evaluation metrics (in repository):** `outputs/baseline/baseline_evaluation.json`
 - **Baseline scoring script (in repository):** `src/evaluate_baseline.py`
 - **General-purpose evaluation script (in repository):** `src/evaluate_ner.py`
-- **Phase 3â€“5 execution log (in repository):** `reports/PHASE3_DATA_PREPARATION.md`
+- **Phase 3–5 execution log (in repository):** `reports/PHASE3_DATA_PREPARATION.md`
 - **Baseline raw predictions (Colab / Google Drive backup; not stored in local repository):** `baseline/baseline_predictions.jsonl`
