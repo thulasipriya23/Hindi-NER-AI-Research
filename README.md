@@ -423,11 +423,37 @@ python -m src.measure_cost \
 
 ---
 
-## 12. What Did Not Work & Failed Experiments
+## 12. What Did Not Work, Limits Hit & What Was Tried
 
-- **Interrupted 20K QLoRA Colab Run (`1,549 / 2,500` steps):** An earlier Google Colab free-tier T4 training run reached ~62% (`1,549` of `2,500` steps) before hitting GPU usage limits. Because intermediate checkpoints were not yet being pushed to Drive/Hub, no checkpoint was saved (documented in [reports/PHASE3_DATA_PREPARATION.md](reports/PHASE3_DATA_PREPARATION.md)).
-- **Zero-Shot Structured JSON Output (`79.82%` invalid):** Prompting `Qwen/Qwen2.5-1.5B-Instruct` zero-shot yielded `692` invalid JSON outputs out of `867` test sentences, English transliterations instead of Hindi spans, and slow inference (`39m 12s`).
+- **Google Colab Free-Tier GPU Quota Interruption (`1,549 / 2,500` steps):** An earlier 20K QLoRA training run hit Google Colab's free T4 quota at ~62% (`1,549 / 2,500` steps) with no saved checkpoint (documented in [reports/PHASE3_DATA_PREPARATION.md](reports/PHASE3_DATA_PREPARATION.md)).
+  - *What I tried / fixed:* Switched to saving checkpoints and outputs to Google Drive, ran a smaller `10K` ablation (`4,949s` training completed), and built resumable inference in [src/infer_ner.py](src/infer_ner.py) that flushes every single prediction immediately and supports `--backup-path`.
+- **Zero-Shot Structured JSON Output (`79.82%` invalid):** Prompting `Qwen/Qwen2.5-1.5B-Instruct` zero-shot yielded `692` invalid JSON outputs out of `867` test sentences, English transliterations instead of Hindi spans, and slow inference (`39m 12s` on T4).
+  - *What I tried / fixed:* Fine-tuned with 4-bit NF4 QLoRA on cleaned structured JSON targets, reducing invalid JSON from `79.82%` to `0.69%` (`6 / 867`) on the 20K run.
+- **Output Truncation on Long Multi-Entity Sentences:** Inspection of validation predictions (`index: 13, 67, 186, 359, 394, 419`) showed mid-JSON cutoffs when sentences had 8–27 entities.
+  - *What I tried / fixed:* Set `--max-new-tokens 512` as the default in [src/infer_ner.py](src/infer_ner.py) and documented the exact truncation failure mode in [reports/ERROR_ANALYSIS.md](reports/ERROR_ANALYSIS.md).
 - **`max_seq_length` Truncation Risk:** The initial config default (`512` in [configs/config.yaml](configs/config.yaml)) was too short for chat-formatted Hindi prompts with JSON targets; the training notebook overrides this to `MAX_LENGTH = 1152`.
+- **Memory & Storage Limits on Free Tier:** Full `962,615`-row processed JSONL files and LoRA adapter weights are too large for GitHub, so large splits are excluded via `.gitignore` and hosted via Google Drive / Hugging Face (`thulasipriyaa/hindi-ner-processed` and `thulasipriyaa/hindi-ner-qlora`).
+
+### Reproduce Test Scores From the Published Adapter
+
+```bash
+# 1. Run resumable inference on untouched test_gold.jsonl (867 rows)
+python -m src.infer_ner \
+    --gold data/processed/jsonl/test_gold.jsonl \
+    --output outputs/predictions.jsonl \
+    --base-model Qwen/Qwen2.5-1.5B-Instruct \
+    --adapter-id thulasipriyaa/hindi-ner-qlora \
+    --max-new-tokens 512 \
+    --backup-path outputs/predictions.backup.jsonl
+
+# 2. Verify row count (867), zero duplicates/missing indices, and JSON validity
+python -m src.infer_ner --gold data/processed/jsonl/test_gold.jsonl --output outputs/predictions.jsonl --verify-only
+
+# 3. Score with occurrence-aware exact matching & 95% bootstrap CIs
+python -m src.evaluate_ner --predictions outputs/predictions.jsonl --gold data/processed/jsonl/test_gold.jsonl --output outputs/test_eval.json
+python -m src.bootstrap_ner --predictions outputs/predictions.jsonl --gold data/processed/jsonl/test_gold.jsonl --output outputs/test_bootstrap.json
+python -m src.measure_cost --gold data/processed/jsonl/test_gold.jsonl --model-id Qwen/Qwen2.5-1.5B-Instruct --output outputs/cost_summary.json
+```
 
 ---
 
@@ -451,7 +477,15 @@ python -m src.measure_cost \
    - Run [src/measure_cost.py](src/measure_cost.py) and record average Hindi tokens per test sentence plus fine-tuned GPU inference time.
 3. **IN PROGRESS — Phase 7 (Publishing & Final Documentation):**
    - Both Hugging Face repos (`thulasipriyaa/hindi-ner-qlora` and `thulasipriyaa/hindi-ner-processed`) are **verified public (`HTTP 200`)**; confirm processed JSONL files (`train.jsonl`, `validation.jsonl`, `test_gold.jsonl`) and `README.md` card are uploaded to `thulasipriyaa/hindi-ner-processed`.
-   - Add exact reproduction commands verified against the published adapter and disclose any AI/coding-agent tools used in Section 15.
+
+### Submission Checklist
+
+| Required Item | Status | Link / Location |
+|---|---|---|
+| 1. Hugging Face model repo (with model card) | **Public (`HTTP 200`)** | [thulasipriyaa/hindi-ner-qlora](https://huggingface.co/thulasipriyaa/hindi-ner-qlora) |
+| 2. Hugging Face dataset repo (with dataset card) | **Public (`HTTP 200`)** *(confirm JSONL files uploaded)* | [thulasipriyaa/hindi-ner-processed](https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed) |
+| 3. Public GitHub repo (code, notebooks, scorer, report, `predictions.jsonl`) | **Active** *(`predictions.jsonl` pending final test run)* | [thulasipriya23/Hindi-NER-AI-Research](https://github.com/thulasipriya23/Hindi-NER-AI-Research) |
+| 4. Resume link in README | **Included** | [Resume (Google Drive)](https://drive.google.com/file/d/1vCvnr9nXLtRZ8HUZFcPvcGa4xiVSGFpY/view?usp=sharing) |
 
 ---
 
@@ -459,8 +493,8 @@ python -m src.measure_cost \
 
 - **Dataset:** Mhaske et al. (2023), *Naamapadam: A Large-Scale Named Entity Annotated Data for Indic Languages* (ACL 2023) — [ai4bharat/naamapadam](https://huggingface.co/datasets/ai4bharat/naamapadam)
 - **Base Model:** Qwen Team — [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
-- **Libraries:** Hugging Face `datasets`, `transformers`, `peft`, `bitsandbytes`, `trl`, `accelerate`, `pytest`, and `seqeval`.
-- **AI / Coding Assistance:** `[DISCLOSE: list any coding agents/assistants used, e.g., Antigravity, Copilot, ChatGPT, and for which parts]`.
+- **Libraries:** Hugging Face `datasets`, `transformers`, `peft`, `bitsandbytes`, `trl`, `accelerate`, `huggingface_hub`, `pytest`, and `seqeval`.
+- **AI / Coding Assistance:** Used **Antigravity** and **ChatGPT** for scaffolding CLI scripts (`src/`), unit tests (`tests/`), report formatting, and documentation review. All dataset choices, cleaning rules, training runs, and reported numbers were executed and verified by the author.
 
 ---
 
@@ -472,4 +506,4 @@ python -m src.measure_cost \
 - **GitHub Repository:** [https://github.com/thulasipriya23/Hindi-NER-AI-Research](https://github.com/thulasipriya23/Hindi-NER-AI-Research)
 - **Hugging Face Model (QLoRA Adapter):** [https://huggingface.co/thulasipriyaa/hindi-ner-qlora](https://huggingface.co/thulasipriyaa/hindi-ner-qlora) *(verified public `HTTP 200`; card draft: [cards/MODEL_CARD.md](cards/MODEL_CARD.md))*
 - **Hugging Face Processed Dataset:** [https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed](https://huggingface.co/datasets/thulasipriyaa/hindi-ner-processed) *(verified public `HTTP 200`; card: [cards/DATASET_CARD.md](cards/DATASET_CARD.md))*
-- **Final Report (Markdown):** [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) *(export PDF with `python -m src.export_report_pdf`)*
+- **Final Report (Markdown / PDF):** [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) / [reports/Hindi_NER_Final_Assessment_Report.pdf](reports/Hindi_NER_Final_Assessment_Report.pdf)

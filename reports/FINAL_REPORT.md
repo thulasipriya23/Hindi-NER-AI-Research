@@ -123,13 +123,13 @@ Full verbatim examples are documented in [`reports/ERROR_ANALYSIS.md`](ERROR_ANA
 
 ---
 
-## 7. What Did Not Work & Limitations
+## 7. What Did Not Work, Limits Hit & What Was Tried
 
-1. **Interrupted Colab 20K run (`1,549 / 2,500` steps):** Free-tier GPU limits terminated an earlier session before saving a checkpoint. This motivated building resumable inference (`src/infer_ner.py`).
-2. **Zero-shot JSON prompting (`79.82%` invalid):** Untuned `Qwen/Qwen2.5-1.5B-Instruct` struggled with valid JSON, Devanagari span copying, and inference speed (`39m 12s`).
-3. **Output truncation on long multi-entity sentences:** Low `max_new_tokens` caused mid-JSON cutoffs.
+1. **Google Colab free-tier GPU quota interruption (`1,549 / 2,500` steps):** Free-tier GPU limits terminated an earlier 20K run before saving a checkpoint. *What was tried:* Switched to Google Drive checkpointing, ran a 10K ablation (`4,949s` completed), and created resumable inference (`src/infer_ner.py`) that saves every row immediately with `--backup-path`.
+2. **Zero-shot JSON prompting (`79.82%` invalid):** Untuned `Qwen/Qwen2.5-1.5B-Instruct` struggled with valid JSON, Devanagari span copying, and inference speed (`39m 12s`). *What was tried:* 4-bit NF4 QLoRA fine-tuning reduced invalid JSON to `0.69%` (`6 / 867`) on the 20K run.
+3. **Output truncation on long multi-entity sentences:** Low `max_new_tokens` caused mid-JSON cutoffs on sentences with 8–27 entities (`index: 13, 67, 186, 359, 394, 419`). *What was tried:* Raised default `--max-new-tokens` to `512` in `src/infer_ner.py`.
 4. **Noisy machine-generated labels:** Residual semantic noise remains in `ai4bharat/naamapadam` (`hi`) even after BIO repair.
-5. **Local artifact provenance:** Historical 20K checkpoints, raw 20K predictions, and `outputs/data_analysis/*.json` Colab outputs are not archived locally yet.
+5. **Memory & storage limits:** Large processed JSONL files and weights are kept out of Git and hosted on Google Drive / Hugging Face (`thulasipriyaa/hindi-ner-processed` and `thulasipriyaa/hindi-ner-qlora`).
 
 ---
 
@@ -148,4 +148,4 @@ Full verbatim examples are documented in [`reports/ERROR_ANALYSIS.md`](ERROR_ANA
 - **Dataset:** Mhaske et al. (2023), *Naamapadam: A Large-Scale Named Entity Annotated Data for Indic Languages* (ACL 2023) — https://huggingface.co/datasets/ai4bharat/naamapadam
 - **Base Model:** Qwen Team — https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
 - **Libraries:** `datasets`, `transformers`, `peft`, `bitsandbytes`, `trl`, `accelerate`, `huggingface_hub`, `pytest`, `seqeval`.
-- **AI / Coding Assistance:** `[DISCLOSE: list coding agents/assistants used and for which parts before final submission]`.
+- **AI / Coding Assistance:** Used **Antigravity** and **ChatGPT** for scaffolding CLI scripts (`src/`), unit tests (`tests/`), report formatting, and documentation review. All dataset choices, cleaning rules, training runs, and reported numbers were executed and verified by the author.
