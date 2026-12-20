@@ -443,14 +443,14 @@ python -m src.measure_cost \
 
 ## 14. Remaining Assessment Tasks (**IN PROGRESS / PENDING**)
 
-1. **IN PROGRESS — Phase 5 (10K Ablation):** Complete the ongoing 10K validation inference in Google Colab and archive the generated validation predictions.
+1. **IN PROGRESS — Phase 5 (10K Ablation):** Complete the ongoing 10K validation inference/download and archive the full validation predictions JSONL.
 2. **PENDING — Phase 6 (Ablation, Error Analysis & Cost):**
    - Score the 10K validation predictions using [src/evaluate_ner.py](src/evaluate_ner.py) and [src/bootstrap_ner.py](src/bootstrap_ner.py), and complete [reports/QLORA_10000_ABLATION.md](reports/QLORA_10000_ABLATION.md).
-   - Archive test-split `predictions.jsonl` (867 lines, in test order) in the repo.
-   - Run [src/error_analysis.py](src/error_analysis.py) to populate [reports/ERROR_ANALYSIS.md](reports/ERROR_ANALYSIS.md) with `>= 30` real categorized errors, counts, and proposed fixes.
+   - Archive test-split `outputs/predictions.jsonl` (867 lines, in test order) using resumable [src/infer_ner.py](src/infer_ner.py).
+   - Run [src/error_analysis.py](src/error_analysis.py) on the complete prediction file to add full-file category totals and confusion matrix to [reports/ERROR_ANALYSIS.md](reports/ERROR_ANALYSIS.md) *(36 genuine categorized examples are already populated)*.
    - Run [src/measure_cost.py](src/measure_cost.py) and record average Hindi tokens per test sentence plus fine-tuned GPU inference time.
-3. **PENDING — Phase 7 (Publishing & Final Documentation):**
-   - Upload the processed dataset using [cards/DATASET_CARD.md](cards/DATASET_CARD.md) and verify both Hugging Face links (`thulasipriyaa/hindi-ner-qlora` and `thulasipriyaa/hindi-ner-processed`) are publicly accessible.
+3. **IN PROGRESS — Phase 7 (Publishing & Final Documentation):**
+   - Both Hugging Face repos (`thulasipriyaa/hindi-ner-qlora` and `thulasipriyaa/hindi-ner-processed`) are **verified public (`HTTP 200`)**; confirm processed JSONL files (`train.jsonl`, `validation.jsonl`, `test_gold.jsonl`) and `README.md` card are uploaded to `thulasipriyaa/hindi-ner-processed`.
    - Add exact reproduction commands verified against the published adapter and disclose any AI/coding-agent tools used in Section 15.
 
 ---
